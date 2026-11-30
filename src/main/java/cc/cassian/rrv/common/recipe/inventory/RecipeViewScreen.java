@@ -488,7 +488,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
         }
 
         if (this.hoveredSlot != null && this.hoveredSlot.hasItem())
-            this.getMenu().getAdditionalStackModifier(this.hoveredSlot.getContainerSlot()).addTooltip(itemStack, tooltip);
+            this.getMenu().getAdditionalStackModifier(hoveredSlot).addTooltip(itemStack, tooltip);
 
 
         return tooltip;
@@ -804,10 +804,10 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
                 guiGraphics.blit(RenderPipelines.GUI_TEXTURED, recipeType.getGuiTexture(), 0, 0, 0, 0, recipeType.getDisplayWidth(), recipeType.getDisplayHeight(), recipeType.getDisplayWidth(), recipeType.getDisplayHeight());
 
             //Optional slot rendering
-            this.getMenu().getSlots().stream().filter(slot -> this.getMenu().isOptionalSlot(slot.index) && slot.hasItem()).forEach(slot -> {
+            this.getMenu().getSlotsByRecipe().get(i).stream().filter(slot -> this.getMenu().isOptionalSlot(slot) && slot.hasItem()).forEach(slot -> {
                 guiGraphics.pose().pushMatrix();
                 guiGraphics.pose().translate(slot.x - (guiLeft - this.leftPos) - 1, slot.y - (guiTop - this.getTopPos()) - 1);
-                this.getMenu().getOptionalSlotRenderer(slot.index).extractRenderState(guiGraphics, mouseX - guiLeft, mouseY - guiTop, partialTicks);
+                this.getMenu().getOptionalSlotRenderer(slot).extractRenderState(guiGraphics, mouseX - guiLeft, mouseY - guiTop, partialTicks);
                 guiGraphics.pose().popMatrix();
             });
             this.renderInvalidSlots(guiGraphics, i);
@@ -884,7 +884,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
     }
 
     private boolean checkOptionalSlot() {
-        return this.hoveredSlot != null && !this.hoveredSlot.hasItem() && getMenu().isOptionalSlot(this.hoveredSlot.index);
+        return this.hoveredSlot != null && !this.hoveredSlot.hasItem() && getMenu().isOptionalSlot(this.hoveredSlot);
     }
 
     @Override

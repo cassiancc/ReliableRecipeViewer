@@ -66,8 +66,8 @@ public class RecipeViewMenu {
     private int menuWidth, menuHeight;
     private final ItemStack origin;
     private final ActionType originType;
-    private final HashMap<Integer, AdditionalStackModifier> additionalStackModifiers;
-    private final HashMap<Integer, OptionalSlotRenderer> optionalSlotRenderers;
+    private final HashMap<Integer, HashMap<Integer, AdditionalStackModifier>> additionalStackModifiers;
+    private final HashMap<Integer, HashMap<Integer, OptionalSlotRenderer>> optionalSlotRenderers;
 
     private RecipeViewScreen viewScreen;
     private final Screen parentScreen;
@@ -218,16 +218,24 @@ public class RecipeViewMenu {
         return this.origin;
     }
 
-    public AdditionalStackModifier getAdditionalStackModifier(int slot) {
-        return this.additionalStackModifiers.getOrDefault(slot, AdditionalStackModifier.NONE);
+    public AdditionalStackModifier getAdditionalStackModifier(Slot slot) {
+        return this.additionalStackModifiers.get(viewContainers.indexOf((ViewContainer) slot.container)).getOrDefault(slot.getContainerSlot(), AdditionalStackModifier.NONE);
     }
 
-    public boolean isOptionalSlot(int slot) {
-        return this.optionalSlotRenderers.containsKey(slot);
+    public boolean isOptionalSlot(int index, int slot) {
+        if (this.optionalSlotRenderers.containsKey(index)) {
+            return this.optionalSlotRenderers.get(index).containsKey(slot);
+        } else {
+            return false;
+        }
     }
 
-    public OptionalSlotRenderer getOptionalSlotRenderer(int slot) {
-        return this.optionalSlotRenderers.getOrDefault(slot, OptionalSlotRenderer.DEFAULT);
+    public boolean isOptionalSlot(Slot slot) {
+        return isOptionalSlot(viewContainers.indexOf((ViewContainer) slot.container), slot.getContainerSlot());
+    }
+
+    public OptionalSlotRenderer getOptionalSlotRenderer(Slot slot) {
+        return this.optionalSlotRenderers.get(viewContainers.indexOf((ViewContainer) slot.container)).getOrDefault(slot.getContainerSlot(), OptionalSlotRenderer.DEFAULT);
     }
 
     public int getMaxPossiblePerPage() {
@@ -325,6 +333,7 @@ public class RecipeViewMenu {
         this.viewContainers.clear();
         this.currentDisplayContext.clear();
         this.slots.clear();
+        this.slotsByRecipe.clear();
 
         this.currentDisplay.forEach(ReliableClientRecipe::fadeRecipe);
         this.currentDisplay.clear();
@@ -339,6 +348,7 @@ public class RecipeViewMenu {
             ReliableClientRecipe recipe = this.currentDisplay.get(recipeIndex);
             ViewContainer container = new ViewContainer(0);
             this.viewContainers.add(container);
+            this.slotsByRecipe.put(recipeIndex, NonNullList.create());
             recipe.getIngredients().forEach(slotContent -> slotContent.bindOrigin(this.origin, this.originType));
             recipe.getResults().forEach(slotContent -> slotContent.bindOrigin(this.origin, this.originType));
 
@@ -361,12 +371,14 @@ public class RecipeViewMenu {
 			for (int slotId = 0; slotId < slotDefinition.getSlotCount(); slotId++) {
                 ItemStack stackByIndex = slotDefinition.contentBySlot(slotId).getByIndex(slotDefinition.contentBySlot(slotId).index());
                 this.viewContainers.get(recipeIndex).setItem(slotId, stackByIndex);
+                this.additionalStackModifiers.putIfAbsent(recipeIndex, new HashMap<>());
+                this.optionalSlotRenderers.putIfAbsent(recipeIndex, new HashMap<>());
 
                 if (slotDefinition.getAdditionalTooltips().containsKey(slotId))
-                    this.additionalStackModifiers.put(slotId, slotDefinition.getAdditionalTooltips().get(slotId));
+                    this.additionalStackModifiers.get(recipeIndex).put(slotId, slotDefinition.getAdditionalTooltips().get(slotId));
 
                 if (slotDefinition.getOptionalSlotRenderers().containsKey(slotId))
-                    this.optionalSlotRenderers.put(slotId, slotDefinition.getOptionalSlotRenderers().get(slotId));
+                    this.optionalSlotRenderers.get(recipeIndex).put(slotId, slotDefinition.getOptionalSlotRenderers().get(slotId));
 
             }
 
@@ -861,6 +873,10 @@ public class RecipeViewMenu {
 
     public List<Slot> getSlots() {
 		return slots;
+    }
+
+    public Map<Integer, NonNullList<Slot>> getSlotsByRecipe() {
+        return slotsByRecipe;
     }
 
     public NonNullList<ItemStack> getItems() {
