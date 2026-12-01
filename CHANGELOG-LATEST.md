@@ -19,3 +19,5 @@
 - JEI support now renders optional slots correctly.
 - Updated JEI integration with compatibility with the latest beta builds.
 - Sidebar workstation display now properly shows compatible workstations.
+- Controlify compatibility has been updated to match v4 (thanks @Xander!)
+- Stonecutting recipes not displaying on NeoForge.

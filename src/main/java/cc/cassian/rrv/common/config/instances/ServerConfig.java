@@ -17,7 +17,7 @@ public class ServerConfig extends AbstractRrvConfig {
 		super("server_settings");
 	}
 
-	private int version = 2;
+	private final int version = 3;
 	private boolean recipeSharing = true;
 
 	private List<Identifier> synchronizedRecipeSerializers = addVanillaRecipeSerializers();
@@ -88,7 +88,7 @@ public class ServerConfig extends AbstractRrvConfig {
 	private List<Identifier> synchronizedRecipeTypes = addVanillaRecipeTypes();
 
 	private List<Identifier> addVanillaRecipeTypes() {
-		return Stream.of(RecipeType.CRAFTING, RecipeType.SMELTING, RecipeType.BLASTING, RecipeType.CAMPFIRE_COOKING, RecipeType.SMOKING, RecipeType.SMITHING
+		return Stream.of(RecipeType.CRAFTING, RecipeType.SMELTING, RecipeType.BLASTING, RecipeType.CAMPFIRE_COOKING, RecipeType.SMOKING, RecipeType.SMITHING, RecipeType.STONECUTTING
 		//? if >26.2
 		//, RecipeType.BREWING
 		).map(BuiltInRegistries.RECIPE_TYPE::getKey).toList();
