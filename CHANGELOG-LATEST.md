@@ -18,6 +18,4 @@
 - Moving `BlockingGuiComponent`s no longer cause lag and update correctly.
 - JEI support now renders optional slots correctly.
 - Updated JEI integration with compatibility with the latest beta builds.
-
-### Removed
-- Temporarily removed sidebar workstation display while refactors are ongoing.
+- Sidebar workstation display now properly shows compatible workstations.

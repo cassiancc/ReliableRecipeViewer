@@ -46,7 +46,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -86,7 +85,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
     private final List<RecipeTypeButton> recipeTypeButtons;
     private int viewTypePage;
     private Button prevTypePage, nextTypePage;
-    private ItemSlot workstationSlot;
+    private final List<ItemSlot> workstationSlots;
 
     // Screen Properties
     protected int imageWidth;
@@ -102,6 +101,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
         super(component, recipeViewMenu.getParentScreen());
         this.menu = recipeViewMenu;
 
+        this.workstationSlots = new ArrayList<>();
         this.transferButtons = new ArrayList<>();
         this.recipeTypeButtons = new ArrayList<>();
         this.shareButtons = new ArrayList<>();
@@ -164,19 +164,18 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
         if (ReliableRecipeViewerClient.GO_FORWARD_RECIPE.matches(keyEvent) && this.getMenu().goForward())
             return true;
 
-		if (ReliableRecipeViewerClient.USAGE_KEYBIND.matches(keyEvent) && this.workstationSlot != null && this.workstationSlot.isHovered()) {
-			ItemViewOverlay.INSTANCE.openRecipeView(this.workstationSlot.getStack(), ActionType.INPUT);
+		if (ReliableRecipeViewerClient.USAGE_KEYBIND.matches(keyEvent) && hasHoveredStack(workstationSlots)) {
+			ItemViewOverlay.INSTANCE.openRecipeView(getHoveredStack(workstationSlots), ActionType.INPUT);
 			return true;
 		}
 
-		if (ReliableRecipeViewerClient.RECIPE_KEYBIND.matches(keyEvent) && this.workstationSlot != null && this.workstationSlot.isHovered()) {
-			ItemViewOverlay.INSTANCE.openRecipeView(this.workstationSlot.getStack(), ActionType.RESULT);
+		if (ReliableRecipeViewerClient.RECIPE_KEYBIND.matches(keyEvent) && hasHoveredStack(workstationSlots)) {
+			ItemViewOverlay.INSTANCE.openRecipeView(getHoveredStack(workstationSlots), ActionType.RESULT);
 			return true;
 		}
 
         return super.keyPressed(keyEvent);
     }
-
 
     @Override
     protected void init() {
@@ -421,7 +420,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
             guiGraphics.setComponentTooltipForNextFrame(this.font, List.of(this.guiTitle, Component.translatable("rrv.all_recipes_hint")), mouseX, mouseY);
         }
         // switch active workstation
-        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_FOOTER) && workstationSlot != null && !workstationSlot.isHovered()) {
+        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_FOOTER) && !hasHoveredStack(workstationSlots)) {
             ClientLevel level = this.minecraft.level;
             if (level != null) {
                 long gameTime = level.getGameTime();
@@ -449,16 +448,52 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
         this.extractSlotHighlightFront(graphics);
 
         graphics.pose().popMatrix();
-        List<ItemStack> craftReferences = getMenu().getCraftReferences();
-        if (!craftReferences.isEmpty() && Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_FOOTER)) {
-            var x = this.leftPos + 4;
-            var y = this.topPos + this.imageHeight - 24;
-            this.workstationSlot = new ItemSlot(craftReferences.get(menu.getCurrentCraftReference()), x, y, false);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ReliableRecipeViewer.of("workstation_slot"),  x-1, y-1, 22, 22);
-            this.workstationSlot.extractRenderState(graphics, mouseX, mouseY, 0);
-        }
+        extractWorkstations(graphics, mouseX, mouseY, partialTicks);
         AbstractRrvOverlay.InventoryPositionInfo info = new AbstractRrvOverlay.InventoryPositionInfo(this, this.width, this.height, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
         RRVExtendedContainerScreen.extractOverlay(info, graphics, mouseX, mouseY, partialTicks);
+    }
+
+    private void extractWorkstations(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        List<ItemStack> craftReferences = getMenu().getCraftReferences();
+        if (!craftReferences.isEmpty()) {
+            this.workstationSlots.clear();
+            WorkstationDisplay workstationDisplay = Configs.CLIENT_SETTINGS.getWorkstationDisplay();
+            if (workstationDisplay.equals(WorkstationDisplay.IN_FOOTER)) {
+                int x = this.leftPos + 4;
+                int y = this.topPos + this.imageHeight - 24;
+                this.workstationSlots.add(new ItemSlot(craftReferences.get(menu.getCurrentCraftReference()), x, y, false));
+            }
+            else if (workstationDisplay.equals(WorkstationDisplay.IN_SIDEBAR)) {
+                for (int i = 0; i < Math.min(craftReferences.size(), getMenu().getDisplayableCraftReferences()); i++) {
+                    int x = this.leftPos - 23;
+                    int y = this.getTopPos() + 6 + i * 24 + i;
+                    this.workstationSlots.add(new ItemSlot(craftReferences.get(menu.getCurrentCraftReference()+ i), x, y, false));
+                }
+            }
+
+            for (ItemSlot slot : this.workstationSlots) {
+                //Render workstation background
+                if (workstationDisplay.equals(WorkstationDisplay.IN_SIDEBAR)) {
+                    graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, slot.getX() - 2, slot.getY()-2, 231, 48, 25, 24, 256, 256);
+                } else if (workstationDisplay.equals(WorkstationDisplay.IN_FOOTER)) {
+                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ReliableRecipeViewer.of("workstation_slot"),  slot.getX()-1, slot.getY()-1, 22, 22);
+                }
+                slot.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            }
+
+            // render scrolling hints
+            if (workstationDisplay.equals(WorkstationDisplay.IN_SIDEBAR)) {
+                int x = this.leftPos - 4 - 5 - 8;
+                int y = this.getTopPos() + 4;
+                if (this.getMenu().getCurrentCraftReference() > 0) {
+                    graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, x, y - 1 - 4, 248, 72, 8, 4, 256, 256);
+                }
+
+                if (this.getMenu().getCurrentCraftReference() < craftReferences.size() - this.getMenu().getDisplayableCraftReferences())
+                    graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, x, y + (this.getMenu().getDisplayableCraftReferences()) * 25, 248, 76, 8, 4, 256, 256);
+            }
+
+        }
     }
 
     protected @NonNull List<Component> getTooltipFromContainerItem(@NonNull ItemStack itemStack) {
@@ -542,24 +577,20 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
             return true;
 
         // scroll through workstations
-//        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_SIDEBAR)) {
-//            if (mouseX <= this.leftPos && mouseX >= this.leftPos - 25 && mouseY >= this.getTopPos() && mouseY <= this.getTopPos() + this.imageHeight) {
-//                if (scrollY < 0)
-//                    this.getMenu().nextReference();
-//
-//                if (scrollY > 0)
-//                    this.getMenu().prevReference();
-//
-//                return true;
-//            }
-//        } else
-        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_FOOTER) && workstationSlot != null && workstationSlot.isHovered()) {
-            int max = menu.getCraftReferences().size() - 1;
+        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_SIDEBAR) && (mouseX <= this.leftPos && mouseX >= this.leftPos - 25 && mouseY >= this.getTopPos() && mouseY <= this.getTopPos() + this.imageHeight)) {
             if (scrollY < 0)
-                menu.setCurrentCraftReference(Math.clamp(menu.getCurrentCraftReference()+1, 0, max));
+                this.getMenu().nextReference();
 
             if (scrollY > 0)
-                menu.setCurrentCraftReference(Math.clamp(menu.getCurrentCraftReference()-1, 0, max));
+                this.getMenu().prevReference();
+
+            return true;
+        } else if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_FOOTER) && hasHoveredStack(workstationSlots)) {
+            if (scrollY < 0)
+                this.getMenu().nextReference();
+
+            if (scrollY > 0)
+                this.getMenu().prevReference();
 
             return true;
         }
@@ -602,8 +633,8 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
                 ItemViewOverlay.INSTANCE.openRecipeView(this.hoveredSlot.getItem(), ActionType.INPUT);
                 return true;
             }
-            else if (this.workstationSlot != null && this.workstationSlot.isHovered()) {
-                ItemViewOverlay.INSTANCE.openRecipeView(this.workstationSlot.getStack(), ActionType.INPUT);
+            else if (hasHoveredStack(workstationSlots)) {
+                ItemViewOverlay.INSTANCE.openRecipeView(getHoveredStack(workstationSlots), ActionType.INPUT);
                 return true;
             }
         }
@@ -613,8 +644,8 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
                 ItemViewOverlay.INSTANCE.openRecipeView(this.hoveredSlot.getItem(), ActionType.RESULT);
                 return true;
             }
-            else if (this.workstationSlot != null && this.workstationSlot.isHovered()) {
-                ItemViewOverlay.INSTANCE.openRecipeView(this.workstationSlot.getStack(), ActionType.RESULT);
+            else if (hasHoveredStack(workstationSlots)) {
+                ItemViewOverlay.INSTANCE.openRecipeView(getHoveredStack(workstationSlots), ActionType.RESULT);
                 return true;
             }
 
@@ -644,6 +675,14 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
 
     private boolean isNextTypeHovered(double mouseX, double mouseY) {
         return mouseX >= this.leftPos + this.imageWidth + 2 && mouseX <= this.leftPos + this.imageWidth + 2 + 14 && mouseY >= this.getLeftPos() + 2 && mouseY <= this.getTopPos() + 2 + 14;
+    }
+
+    private boolean hasHoveredStack(List<ItemSlot> workstationSlots) {
+        return workstationSlots.stream().anyMatch(ItemSlot::isHovered);
+    }
+
+    private ItemStack getHoveredStack(List<ItemSlot> hoveredSlot) {
+        return hoveredSlot.stream().filter(ItemSlot::isHovered).findFirst().map(ItemSlot::getStack).orElse(ItemStack.EMPTY);
     }
 
     @Override
@@ -775,21 +814,6 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
 
         //Render icons
         renderRecipeTypeButtons(guiGraphics, mouseX, mouseY, partialTicks, true);
-
-
-        //Render craft references
-
-//        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_SIDEBAR)) {
-//            for (int i = 0; i < this.getMenu().getDisplayableCraftReferences(); i++) {
-//                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, this.leftPos - 25, this.getTopPos() + 4 + i * 24 + i, 231, 48, 25, 24, 256, 256);
-//            }
-//
-//            if (this.getMenu().getCurrentCraftReference() > 0)
-//                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, this.leftPos - 4 - 5 - 8, this.getTopPos() + 4 - 1 - 4, 248, 72, 8, 4, 256, 256);
-//
-//            if (this.getMenu().getCurrentCraftReference() < getMenu().getCraftReferences().size() - this.getMenu().getDisplayableCraftReferences())
-//                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, this.leftPos - 4 - 5 - 8, this.getTopPos() + 4 + (this.getMenu().getDisplayableCraftReferences()) * 25, 248, 76, 8, 4, 256, 256);
-//        }
 
         int guiLeft = this.leftPos + this.getMenu().guiOffsetLeft();
 

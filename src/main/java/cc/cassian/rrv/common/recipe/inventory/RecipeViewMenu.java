@@ -10,12 +10,14 @@ import cc.cassian.rrv.client.util.RRVClientUtil;
 import cc.cassian.rrv.common.ReliableRecipeViewer;
 import cc.cassian.rrv.common.builtin.BuiltInReliableRecipeViewerIntegration;
 import cc.cassian.rrv.common.config.Configs;
+import cc.cassian.rrv.common.config.options.WorkstationDisplay;
 import cc.cassian.rrv.common.integration.ModCompat;
 import cc.cassian.rrv.common.integration.jei.recipe.JeiClientRecipe;
 import cc.cassian.rrv.common.integration.jei.recipe.JeiClientRecipeType;
 import cc.cassian.rrv.common.integration.polymer.recipe.PolydexClientRecipe;
 import cc.cassian.rrv.common.integration.polymer.recipe.PolydexClientRecipeType;
 import cc.cassian.rrv.common.network.payload.transfer.ServerboundTransferPayload;
+import cc.cassian.rrv.common.overlay.ItemSlot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -26,6 +28,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -251,13 +254,21 @@ public class RecipeViewMenu {
     }
 
     public void nextReference() {
-        this.currentCraftReference = Math.min(this.currentCraftReference + 1, ItemView.getWorkstations(clientRecipeType).size() - this.getDisplayableCraftReferences());
-        this.updateReferences();
+        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_FOOTER)) {
+            int max = getCraftReferences().size() - 1;
+            this.setCurrentCraftReference((Math.clamp(this.getCurrentCraftReference()+1, 0, max)));
+        } else if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_SIDEBAR)) {
+            this.setCurrentCraftReference(Math.min(this.getCurrentCraftReference() + 1, getCraftReferences().size() - this.getDisplayableCraftReferences()));
+        }
     }
 
     public void prevReference() {
-        this.currentCraftReference = Math.max(this.currentCraftReference - 1, 0);
-        this.updateReferences();
+        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_FOOTER)) {
+            int max = getCraftReferences().size() - 1;
+            this.setCurrentCraftReference(Math.clamp(this.getCurrentCraftReference()-1, 0, max));
+        } else if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_SIDEBAR)) {
+            this.setCurrentCraftReference(Math.max(this.getCurrentCraftReference() - 1, 0));
+        }
     }
 
     /// Switch to the previous page of recipes of this type.
@@ -394,14 +405,6 @@ public class RecipeViewMenu {
             this.viewScreen.checkGui();
 
         this.updateDependencies();
-
-
-//        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_SIDEBAR)) {
-//            for (int i = 0; i < this.getDisplayableCraftReferences(); i++) {
-//                this.addSlot(new RecipeSlot(this.viewContainer, this.clientRecipeType.getSlotCount() * this.getCurrentDisplay().size() + i, -25 + 4, 4 + 4 + i * 24 + i, false));
-//            }
-//        }
-
         this.updateReferences();
     }
 
@@ -412,12 +415,7 @@ public class RecipeViewMenu {
     }
 
     private void updateReferences() {
-//        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_SIDEBAR)) {
-//            List<ItemStackTemplate> craftReferences = ItemView.getWorkstations(clientRecipeType);
-//            for (int i = this.currentCraftReference; i < Math.min(ItemView.getWorkstations(clientRecipeType).size(), this.currentCraftReference + this.getDisplayableCraftReferences()); i++) {
-//                this.getSlot(this.clientRecipeType.getSlotCount() * this.getCurrentDisplay().size() + (i - this.currentCraftReference)).set(craftReferences.get(i).create());
-//            }
-//        }
+
     }
 
     public void quickCraft(ReliableClientRecipe currentRecipe, int index) {
@@ -851,7 +849,6 @@ public class RecipeViewMenu {
 	}
 
     /// Returns a list of workstations or craft references for a given set of recipes.
-    /// Currently only used in footer view due to issues with the sidebar view.
     List<ItemStack> getCraftReferences() {
         return ItemView.getWorkstations(getClientRecipeType()).stream().map(ItemStackTemplate::create).filter(e->{
 			for (ReliableClientRecipe reliableClientRecipe : getCurrentDisplay()) {
@@ -892,7 +889,6 @@ public class RecipeViewMenu {
     public Slot getSlot(int displayIndex, final int index) {
         return this.slotsByRecipe.get(displayIndex).get(index);
     }
-
 
     //? if <26.4 {
     @Deprecated(since = "9.0.0", forRemoval = true)
