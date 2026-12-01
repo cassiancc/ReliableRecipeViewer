@@ -263,12 +263,8 @@ public class RecipeViewMenu {
     }
 
     public void prevReference() {
-        if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_FOOTER)) {
-            int max = getCraftReferences().size() - 1;
-            this.setCurrentCraftReference(Math.clamp(this.getCurrentCraftReference()-1, 0, max));
-        } else if (Configs.CLIENT_SETTINGS.getWorkstationDisplay().equals(WorkstationDisplay.IN_SIDEBAR)) {
-            this.setCurrentCraftReference(Math.max(this.getCurrentCraftReference() - 1, 0));
-        }
+        int max = getCraftReferences().size() - 1;
+        this.setCurrentCraftReference(Math.clamp(this.getCurrentCraftReference() - 1, 0, max));
     }
 
     /// Switch to the previous page of recipes of this type.
@@ -415,7 +411,7 @@ public class RecipeViewMenu {
     }
 
     private void updateReferences() {
-
+        this.currentCraftReference = 0;
     }
 
     public void quickCraft(ReliableClientRecipe currentRecipe, int index) {
