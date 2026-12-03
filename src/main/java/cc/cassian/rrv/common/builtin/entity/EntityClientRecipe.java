@@ -51,6 +51,7 @@ import java.util.Objects;
 import static cc.cassian.rrv.common.recipe.ItemViewRecipes.MOB_FOOD;
 
 public class EntityClientRecipe implements ReliableClientRecipe {
+    private static final int DROPS_PER_PAGE = 21;
     private static final Identifier WIDE_SLOT_TEXTURE = ReliableRecipeViewer.of("textures/gui/wide_slot.png");
     private static final Identifier FOOD_EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
     private static final Identifier FOOD_FULL = Identifier.withDefaultNamespace("hud/food_full");
@@ -93,11 +94,7 @@ public class EntityClientRecipe implements ReliableClientRecipe {
 
         this.dropsRows = Math.clamp(Math.ceilDiv(drops.size(), 3), 3, 7);
 
-        for (int i = 0; i < this.drops.size() % 21; i++) {
-            drops.add(SlotContent.of());
-        }
-
-        this.dropsPages = Math.ceilDiv(this.drops.size(), 21);
+        this.dropsPages = Math.ceilDiv(this.drops.size(), DROPS_PER_PAGE);
 
         this.prevPageButton = new ReliableSpriteIconButton(12, Component.translatable("rrv.previous_page"), 8, LEFT_ARROW, LEFT_ARROW, LEFT_ARROW_DISABLED, _ -> onPageChangeButtonPressed(-1));
         this.prevPageButton.active = false;
@@ -173,8 +170,8 @@ public class EntityClientRecipe implements ReliableClientRecipe {
 
         for (int row = 0; row < 7; row++) {
             for (int i = 0; i < 3; i++) {
-                int index = row * 3 + i;
-                if (index<this.drops.size())
+                int index = this.currentDropsPage * DROPS_PER_PAGE + row * 3 + i;
+                if (index < this.drops.size())
                     builder.addItemSlot(i * 18 + 106, 4 + row * 18).bindSlot(this.drops.get(index));
             }
         }
