@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import org.apache.commons.lang3.NotImplementedException;
 import org.jspecify.annotations.Nullable;
@@ -16,7 +17,7 @@ import java.util.List;
 /// Clientside representation of a recipe type.
 public interface ReliableClientRecipeType {
 
-    static ReliableClientRecipeType simple(Identifier id, int width, int height, @Nullable Identifier texture, ItemStack icon) {
+    static ReliableClientRecipeType simple(Identifier id, int width, int height, @Nullable Identifier texture, ItemStackTemplate icon) {
         return new ReliableClientRecipeType() {
             @Override
             public Component getDisplayName() {
@@ -45,12 +46,12 @@ public interface ReliableClientRecipeType {
 
             @Override
             public ItemStack getIcon() {
-                return icon;
+                return icon.create();
             }
         };
     }
 
-    ReliableClientRecipeType NONE = simple(null, 0, 0, null, new ItemStack(Items.BARRIER));
+    ReliableClientRecipeType NONE = simple(null, 0, 0, null, new ItemStackTemplate(Items.BARRIER));
 
     /// @return The name that is displayed as the recipe type in the view screen
     Component getDisplayName();

@@ -133,7 +133,6 @@ dependencies {
         compileOnly("mezz.jei:jei-26.3-neoforge:${property("deps.jei")}")
     } else {
         compileOnly("mezz.jei:jei-${property("deps.minecraft")}-neoforge:${property("deps.jei")}")
-        runtimeOnly("mezz.jei:jei-${property("deps.minecraft")}-neoforge:${property("deps.jei")}")
     }
 
 
