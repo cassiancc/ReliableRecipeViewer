@@ -12,6 +12,7 @@ import cc.cassian.rrv.common.recipe.util.RrvUtil;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonElement;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 //? fabric {
 import net.fabricmc.loader.api.FabricLoader;
@@ -34,6 +35,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 import static cc.cassian.rrv.common.ReliableRecipeViewer.GSON;
@@ -143,7 +145,17 @@ public class ResourceRecipeManager {
 
 	/// Replaces or adds to the index based on data from a resource pack.
 	public static void replaceIndex(List<ItemStack> results) {
-		getIdentifierResourceMap("rrv/index").forEach((identifier, resource) -> {
+		replaceIndex(results, getIdentifierResourceMap("rrv/index"),
+				ClientRecipeManager.INSTANCE.createSerializationContext(JsonOps.INSTANCE), ItemView::addAliases);
+	}
+
+	public static Map<Identifier, Resource> indexResources() {
+		return new LinkedHashMap<>(getIdentifierResourceMap("rrv/index"));
+	}
+
+	public static void replaceIndex(List<ItemStack> results, Map<Identifier, Resource> resources, DynamicOps<JsonElement> ops,
+									BiConsumer<Item, Collection<String>> addAliases) {
+		resources.forEach((identifier, resource) -> {
 			try {
 				JsonObject parsedRecipe = StrictJsonParser.parse(resource.openAsReader()).getAsJsonObject();
 				// replace - whether to replace the entire index with this modified one
@@ -154,7 +166,7 @@ public class ResourceRecipeManager {
 				if (parsedRecipe.has(REMOVE_KEY) && parsedRecipe.get(REMOVE_KEY).isJsonArray()) {
 					parsedRecipe.getAsJsonArray(REMOVE_KEY).forEach(item -> {
 						if (item.isJsonObject()) {
-							results.remove(RrvUtil.getItemStack(item));
+							results.remove(indexItemStack(item, ops));
 						}
 						else if (item.isJsonPrimitive() && item.getAsJsonPrimitive().isString()) {
 							Optional<Item> optional = BuiltInRegistries.ITEM.getOptional(Identifier.parse(item.getAsString()));
@@ -166,12 +178,12 @@ public class ResourceRecipeManager {
 				if (parsedRecipe.has(VALUES_KEY) && parsedRecipe.get(VALUES_KEY).isJsonArray()) {
 					parsedRecipe.getAsJsonArray(VALUES_KEY).forEach(item -> {
 						if (item.isJsonObject() && item.getAsJsonObject().has("after")) {
-							findAndAddStack(results, item.getAsJsonObject(), "after", 1);
+							findAndAddStack(results, item.getAsJsonObject(), "after", 1, ops);
 						} else if (item.isJsonObject() && item.getAsJsonObject().has("before")) {
-							findAndAddStack(results, item.getAsJsonObject(), "before", 0);
+							findAndAddStack(results, item.getAsJsonObject(), "before", 0, ops);
 						}
 						else {
-							ItemStack itemStack = RrvUtil.getItemStack(item);
+							ItemStack itemStack = indexItemStack(item, ops);
 							if (!itemStack.isEmpty())
 								results.add(itemStack);
 						}
@@ -181,7 +193,7 @@ public class ResourceRecipeManager {
 				if (parsedRecipe.has(ALIASES_KEY) && parsedRecipe.get(ALIASES_KEY).isJsonObject()) {
 					parsedRecipe.getAsJsonObject(ALIASES_KEY).entrySet().forEach(entry -> {
 						if (entry.getValue().isJsonArray()) {
-							ItemView.addAliases(BuiltInRegistries.ITEM.getValue(Identifier.parse(entry.getKey())), entry.getValue().getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList());
+							addAliases.accept(BuiltInRegistries.ITEM.getValue(Identifier.parse(entry.getKey())), entry.getValue().getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList());
 						}
 					});
 				}
@@ -249,11 +261,19 @@ public class ResourceRecipeManager {
 			objects.put(recipeId, new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, recipeId), recipe));
 	}
 
-	private static void findAndAddStack(List<ItemStack> results, JsonObject itemObject, String key, int offset) {
-		Optional<ItemStack> first = results.stream().filter(stack -> ItemStack.isSameItem(stack, RrvUtil.getItemStack(itemObject.get(key)))).findFirst();
+	private static ItemStack indexItemStack(JsonElement element, DynamicOps<JsonElement> ops) {
+		if (element.isJsonObject())
+			return ItemStack.CODEC.parse(ops, element).result().orElseThrow();
+		if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString())
+			return BuiltInRegistries.ITEM.getValue(Identifier.parse(element.getAsString())).getDefaultInstance();
+		return ItemStack.EMPTY;
+	}
+
+	private static void findAndAddStack(List<ItemStack> results, JsonObject itemObject, String key, int offset, DynamicOps<JsonElement> ops) {
+		Optional<ItemStack> first = results.stream().filter(stack -> ItemStack.isSameItem(stack, indexItemStack(itemObject.get(key), ops))).findFirst();
 		if (first.isPresent()) {
 			var indexOf = results.indexOf(first.get());
-			results.add(indexOf+offset, RrvUtil.getItemStack(itemObject));
+			results.add(indexOf+offset, indexItemStack(itemObject, ops));
 		}
 	}
 

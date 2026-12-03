@@ -443,6 +443,7 @@ public class ItemView {
 
     /// Mods may add components that makes the item view treat it as a unique item with its own associated recipe, rather than just a variation on a normal item.
     /// Vanilla examples include potions, enchanted books, and suspicious stew.
+    /// The predicate may run on a background thread while the item index is built and must be thread-safe.
     /// Run this via [ItemView#addServerReloadCallback(ReloadCallback)] to ensure it's registered on time.
     public static void addItemCheck(BiPredicate<ItemStack, ItemStack> predicate) {
         CHECKS.add(predicate);

@@ -399,7 +399,7 @@ public class StackGroupManager {
 
     public static List<ItemStack> getGroupItems(AbstractStackGroup group) {
         List<ItemStack> items = new ArrayList<>();
-        if (ItemViewOverlay.INSTANCE.currentlyIndexing()) return List.of();
+        if (ItemFilters.needsCache()) return List.of();
         ItemFilters.fullStackList().forEach(stack -> {
             if (group.match(stack)) {
                 items.add(stack);

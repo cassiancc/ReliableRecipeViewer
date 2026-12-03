@@ -217,6 +217,22 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
     }
 
     private void startSearch() {
+        if (ItemFilters.needsCache()) {
+            this.currentlySearching = true;
+            long generation = this.searchGeneration;
+            var level = Minecraft.getInstance().level;
+            ItemFilters.buildIndexAsync().whenComplete((published, error) -> Minecraft.getInstance().execute(() -> {
+                this.currentlySearching = false;
+                if (error != null)
+                    ReliableRecipeViewer.LOGGER.error("Failed to build the item index", error);
+                var info = OverlayManager.INSTANCE.currentInfo();
+                if (Minecraft.getInstance().level != null && info != null && info.screen() == RRVClientUtil.currentScreen()
+                        && (error == null || generation != this.searchGeneration || level != Minecraft.getInstance().level)) {
+                    this.updateQuery(this.currentQuery);
+                }
+            }));
+            return;
+        }
         String query = this.currentQuery;
         long generation = this.searchGeneration;
         boolean advanced = query.contains(" ");
