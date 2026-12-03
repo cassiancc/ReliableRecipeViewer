@@ -23,7 +23,6 @@ public class UpgradingClientRecipe implements ReliableClientRecipe {
         this.id = id;
     }
 
-    // Prior to RRV 8.0.0, this was `getViewType`.
     @Override
     public ReliableClientRecipeType getType() {
         return ExampleModClientRecipeType.INSTANCE; // Here you need your client recipe type's instance you created before
@@ -36,23 +35,22 @@ public class UpgradingClientRecipe implements ReliableClientRecipe {
     }
 
     @Override
-    public void bindSlots(RecipeViewMenu.SlotFillContext slotFillContext) {
+	public void addSlots(SlotPlacementDefinition slotFillContext) {
 
-        //Tell RRV which SlotContent belongs to which of your previously defined slots
-        slotFillContext.bindSlot(0, this.baseItem);
-        slotFillContext.bindSlot(1, this.upgradeItem);
-        slotFillContext.bindSlot(2, this.resultItem);
+		// Place and add slots
+        var baseSlot = slotFillContext.addItemSlot(this.baseItem, 10, 20);
+        var upgradeSlot = slotFillContext.bindSlot(this.upgradeItem, 40, 20);
+        slotFillContext.bindSlot(this.resultItem, 60, 20);
 
         // When you want to add custom information to some of your items simply add a stack modifier to the corresponding slots
-        slotFillContext.addAdditionalStackModifier(1, (stack, tooltip) -> {
+		upgradeSlot.addAdditionalStackModifier((stack, tooltip) -> {
             tooltip.add(Component.literal("Used to upgrade an item!"));
         });
 
         // You can also bind a slot as "optional" and provide it with a valid SlotRenderer to ensure a slot
         // is only rendered if there's an item in it
         // The default SlotRenderer is used for rendering Minecraft's default slot texture
-        slotFillContext.bindOptionalSlot(0, this.resultItem, RecipeViewMenu.OptionalSlotRenderer.DEFAULT);
-
+        baseSlot.bindOptionalSlot(RecipeViewMenu.OptionalSlotRenderer.DEFAULT);
     }
 
     @Override
