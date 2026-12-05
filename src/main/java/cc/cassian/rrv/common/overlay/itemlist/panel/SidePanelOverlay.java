@@ -34,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 import static cc.cassian.rrv.common.overlay.ItemSlot.ITEM_ENTRY_SIZE;
@@ -128,7 +129,7 @@ public class SidePanelOverlay extends AbstractRrvItemListOverlay {
         if (isRecipeViewScreen(screen) && reason.equals(Reason.SCREEN_CHANGE)) return;
         if (RRVPlatform.INSTANCE.isDevelopment()) ReliableRecipeViewer.LOGGER.debug("Updating side panel index due to {}", reason);
         RrvUtil.execute(()->{
-            List<ItemStack> expandedItems = StackGroupManager.expandGroupsInList(Configs.CLIENT_SETTINGS.getSidePanel().getStacks(new SidePanelContents(reason, Minecraft.getInstance().player, screen instanceof CreativeModeInventoryScreen)));
+            List<ItemStack> expandedItems = new ArrayList<>(StackGroupManager.expandGroupsInList(Configs.CLIENT_SETTINGS.getSidePanel().getStacks(new SidePanelContents(reason, Minecraft.getInstance().player, screen instanceof CreativeModeInventoryScreen))));
             Minecraft.getInstance().execute(()->{
                 if (screen == this.currentScreen) {
                     expandedItems.removeIf(ItemView::isExcludedItem);

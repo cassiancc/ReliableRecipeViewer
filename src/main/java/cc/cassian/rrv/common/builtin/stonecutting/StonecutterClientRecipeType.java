@@ -13,7 +13,7 @@ import java.util.List;
 
 public class StonecutterClientRecipeType implements ReliableClientRecipeType {
 
-    protected static final StonecutterClientRecipeType INSTANCE = new StonecutterClientRecipeType();
+    public static final StonecutterClientRecipeType INSTANCE = new StonecutterClientRecipeType();
 
     private static final Identifier BACKGROUND = ReliableRecipeViewer.of("textures/gui/type/stonecutter.png");
 

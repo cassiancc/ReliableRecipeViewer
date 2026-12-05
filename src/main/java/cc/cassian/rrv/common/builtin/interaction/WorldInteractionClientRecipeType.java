@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 
 public class WorldInteractionClientRecipeType implements ReliableClientRecipeType {
 
-	protected static final WorldInteractionClientRecipeType INSTANCE = new WorldInteractionClientRecipeType();
+	public static final WorldInteractionClientRecipeType INSTANCE = new WorldInteractionClientRecipeType();
 
 	private static final Identifier BACKGROUND = ReliableRecipeViewer.of("textures/gui/type/anvil.png");
 

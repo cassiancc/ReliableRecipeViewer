@@ -25,7 +25,7 @@ import java.util.List;
 
 public class CampfireClientRecipe implements ReliableClientRecipe {
 
-    private final SlotContent input, result;
+    protected final SlotContent input, result;
     private final AnimationTicker cookingTicker;
     private final Identifier id;
 

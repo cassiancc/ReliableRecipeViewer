@@ -268,7 +268,7 @@ public class ClientRecipeCache {
 
 
     private Identifier getUniqueId(Identifier modEntry, int index) {
-        return Identifier.fromNamespaceAndPath(modEntry.getNamespace(), modEntry.getPath() + "/" + index);
+        return Identifier.fromNamespaceAndPath(modEntry.getNamespace(), (modEntry.getPath() + "/" + index).replace(":", "/"));
     }
 
     public void clear() {

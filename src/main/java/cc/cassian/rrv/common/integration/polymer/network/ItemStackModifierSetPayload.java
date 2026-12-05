@@ -2,9 +2,12 @@
 package cc.cassian.rrv.common.integration.polymer.network;
 
 import cc.cassian.rrv.common.ReliableRecipeViewer;
+import cc.cassian.rrv.common.integration.polymer.PolymerHelpers;
 import cc.cassian.rrv.common.integration.polymer.api.ItemViewServerModifier;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -38,12 +41,7 @@ public record ItemStackModifierSetPayload(List<ItemStack> itemStacks) implements
 		PacketContext ctx = PacketContext.get();
 		for (ItemStack stack : stacks) {
 			if (PolymerItemUtils.isPolymerServerItem(stack, ctx)) {
-				//FIXME Polymer 26.4
-				//? if >=26.4 {
-				/*modifiedStacks.add(stack);
-				*///?} else {
-				modifiedStacks.add(PolymerItemUtils.getPolymerItemStack(stack, ctx, buf.registryAccess()));
-				//?}
+				PolymerHelpers.addModifiedStack(buf, stack, modifiedStacks, ctx);
 			}
 		}
 		try {
@@ -52,6 +50,8 @@ public record ItemStackModifierSetPayload(List<ItemStack> itemStacks) implements
 			ReliableRecipeViewer.LOGGER.error("RRV/Polymer Failed to encode ItemStackModifierSetPayload: ", e);
 		}
 	}
+
+
 
 	@Override
 	public Type<? extends CustomPacketPayload> type() {

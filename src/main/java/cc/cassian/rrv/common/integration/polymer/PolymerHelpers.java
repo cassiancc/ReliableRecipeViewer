@@ -3,8 +3,11 @@ package cc.cassian.rrv.common.integration.polymer;
 import cc.cassian.rrv.common.integration.polymer.client.ClientPolymerItemUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 //? fabric {
@@ -12,6 +15,7 @@ import cc.cassian.rrv.common.integration.polymer.api.ItemViewModifier;
 import cc.cassian.rrv.common.integration.polymer.api.ItemViewRemoveModifier;
 import eu.pb4.polymer.core.api.client.ClientPolymerItem;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 //?}
 
 import java.util.Iterator;
@@ -73,4 +77,17 @@ public class PolymerHelpers {
 		/*return ItemStack.EMPTY;
 		*///?}
 	}
+
+	//? fabric {
+	public static void addModifiedStack(RegistryFriendlyByteBuf buf, ItemStack stack, List<ItemStack> modifiedStacks, PacketContext ctx) {
+		//? if >=26.4 {
+		/*HolderGetter.Provider registries = buf.registries();
+		if (registries instanceof HolderLookup.Provider registry)
+			modifiedStacks.add(PolymerItemUtils.getPolymerItemStack(stack, ctx, registry));
+		else modifiedStacks.add(stack);
+		*///?} else {
+		modifiedStacks.add(PolymerItemUtils.getPolymerItemStack(stack, ctx, buf.registryAccess()));
+		//?}
+	}
+	//?}
 }

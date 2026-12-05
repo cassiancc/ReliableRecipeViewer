@@ -13,7 +13,7 @@ import java.util.List;
 
 public class SmithingClientRecipeType implements ReliableClientRecipeType {
 
-    protected static final SmithingClientRecipeType INSTANCE = new SmithingClientRecipeType();
+    public static final SmithingClientRecipeType INSTANCE = new SmithingClientRecipeType();
 
     private static final Identifier BACKGROUND = ReliableRecipeViewer.of("textures/gui/type/smithing.png");
 

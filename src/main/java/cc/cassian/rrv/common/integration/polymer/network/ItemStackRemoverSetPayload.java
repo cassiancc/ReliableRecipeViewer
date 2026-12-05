@@ -2,6 +2,7 @@
 package cc.cassian.rrv.common.integration.polymer.network;
 
 import cc.cassian.rrv.common.ReliableRecipeViewer;
+import cc.cassian.rrv.common.integration.polymer.PolymerHelpers;
 import cc.cassian.rrv.common.integration.polymer.api.ItemViewRemoveModifier;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
@@ -38,12 +39,7 @@ public record ItemStackRemoverSetPayload(List<ItemStack> itemStacks) implements 
 		PacketContext ctx = PacketContext.get();
 		for (ItemStack stack : stacks) {
 			if (PolymerItemUtils.isPolymerServerItem(stack, ctx)) {
-				//FIXME Polymer 26.4
-				//? if >=26.4 {
-				/*modifiedStacks.add(stack);
-				*///?} else {
-				modifiedStacks.add(PolymerItemUtils.getPolymerItemStack(stack, ctx, buf.registryAccess()));
-				//?}
+				PolymerHelpers.addModifiedStack(buf, stack, modifiedStacks, ctx);
 			}
 		}
 		try {

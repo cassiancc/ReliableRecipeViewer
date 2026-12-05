@@ -13,7 +13,7 @@ import java.util.List;
 
 public class CampfireClientRecipeType implements ReliableClientRecipeType {
 
-    protected static final CampfireClientRecipeType INSTANCE = new CampfireClientRecipeType();
+    public static final CampfireClientRecipeType INSTANCE = new CampfireClientRecipeType();
 
     private static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(ReliableRecipeViewer.MOD_ID, "textures/gui/type/campfire.png");
 
