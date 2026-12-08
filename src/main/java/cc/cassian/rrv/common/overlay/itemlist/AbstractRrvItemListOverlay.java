@@ -299,8 +299,8 @@ public abstract class AbstractRrvItemListOverlay extends AbstractRrvOverlay {
         next.setPosition(buttonEnd, buttonY);
 
         if (currentlyIndexing()) {
-            back.visible = false;
-            next.visible = false;
+            back.setVisible(false);
+            next.setVisible(false);
         }
 
         updateButtons(title);
@@ -313,8 +313,8 @@ public abstract class AbstractRrvItemListOverlay extends AbstractRrvOverlay {
     protected void updateButtons(Component title) {
         if (back != null) {
             boolean enabled = showButtons(title) && !currentlyIndexing();
-            back.visible = enabled;
-            next.visible = enabled;
+            back.setVisible(enabled);
+            next.setVisible(enabled);
             if (enabled && getMaxPageIndex() > 0) {
                 next.active = true;
                 back.active = true;

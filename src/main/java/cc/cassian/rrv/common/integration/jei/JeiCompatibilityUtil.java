@@ -92,16 +92,16 @@ public class JeiCompatibilityUtil {
 
 	public static void placeSettingsButton(ReliableSpriteIconButton settingsButton) {
 		if (!Configs.CLIENT_SETTINGS.isClientSettingsButtonEnabled()) {
-			settingsButton.visible = false;
+			settingsButton.setVisible(false);
 			return;
 		}
 		if (runtime.getBookmarkOverlay() instanceof BookmarkOverlay bookmarkOverlay) {
 			IconButton button = ((JeiBookmarkOverlayAccessor) bookmarkOverlay).getHistoryButton();
 			if (button.isVisible())
 				settingsButton.setPosition(button.getX() + button.getWidth() + 3, button.getY());
-			else settingsButton.visible = false;
+			else settingsButton.setVisible(false);
 		} else {
-			settingsButton.visible = false;
+			settingsButton.setVisible(false);
 		}
 	}
 

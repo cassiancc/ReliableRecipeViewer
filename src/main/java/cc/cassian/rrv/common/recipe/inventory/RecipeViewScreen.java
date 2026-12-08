@@ -84,7 +84,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
     //Recipe Type
     private final List<RecipeTypeButton> recipeTypeButtons;
     private int viewTypePage;
-    private Button prevTypePage, nextTypePage;
+    private ReliablePlainButton prevTypePage, nextTypePage;
     private final List<ItemSlot> workstationSlots;
 
     // Screen Properties
@@ -269,8 +269,8 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
         this.prevRecipe.active = menu.hasPrevRecipe() || wrapScrolling;
         this.nextRecipe.active = menu.hasNextRecipe() || wrapScrolling;
 
-        this.prevTypePage.visible = this.viewTypePage > 0;
-        this.nextTypePage.visible = this.viewTypePage < (menu.getViewTypeOrder().size() - 1) / 5;
+        this.prevTypePage.setVisible(this.viewTypePage > 0);
+        this.nextTypePage.setVisible(this.viewTypePage < (menu.getViewTypeOrder().size() - 1) / 5);
 
         this.imageHeight = menu.getHeight();
         this.imageWidth = menu.getWidth();
@@ -315,21 +315,21 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
             if (!ItemViewOverlay.INSTANCE.wasWarned()) {
                 // transfer button
                 var transferButtonData = recipeType.placeRecipeTransferButton(info);
-                Button transferButton = new ReliablePlainButton(Component.literal("+"),
+                ReliablePlainButton transferButton = new ReliablePlainButton(Component.literal("+"),
                         button1 -> menu.quickCraft(currentRecipe, finalI),
                         transferButtonData.x(), transferButtonData.y(),
                         12, 12);
 
                 RecipeTransferData data = menu.getTransferData().get(i);
                 transferButton.active = data.isSuccess() && currentRecipe.supportsItemTransfer() && RRVClientUtil.matchesAnyTransferClass(currentRecipe, menu.getParentScreen()) && currentRecipe.canTransferToScreen((AbstractContainerScreen<?>) menu.getParentScreen());
-                transferButton.visible = currentRecipe.supportsItemTransfer() && transferButtonData.visible();
+                transferButton.setVisible(currentRecipe.supportsItemTransfer() && transferButtonData.visible());
 
                 this.addRenderableWidget(transferButton);
                 this.transferButtons.add(transferButton);
 
                 // share button
                 var shareButtonData = recipeType.placeRecipeShareButton(info);
-                Button shareButton = new ReliableSpriteIconButton(12,
+                ReliableSpriteIconButton shareButton = new ReliableSpriteIconButton(12,
                         Component.literal(">"),
                         12,
                         ReliableRecipeViewer.of("widget/share"),
@@ -343,7 +343,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
                 shareButton.setTooltip(Tooltip.create(Component.translatable("rrv.sharing.share", Component.literal(currentRecipe.entryId().toString()).withStyle(ChatFormatting.GRAY)).withStyle(ChatFormatting.GOLD)));
 
                 shareButton.active = true;
-                shareButton.visible = shareButtonData.visible() && RecipeSharing.serverSupportsRecipeSharing() && Configs.CLIENT_SETTINGS.isRecipeSharing();
+                shareButton.setVisible(shareButtonData.visible() && RecipeSharing.serverSupportsRecipeSharing() && Configs.CLIENT_SETTINGS.isRecipeSharing());
 
                 this.shareButtons.add(shareButton);
                 this.addRenderableWidget(shareButton);
@@ -355,7 +355,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
                     Identifier base = ReliableRecipeViewer.of(exists ? "widget/tag_stack_group_enabled" : "widget/tag_stack_group_disabled");
                     Identifier hovered = ReliableRecipeViewer.of(exists ? "widget/tag_stack_group_enabled_highlighted" : "widget/tag_stack_group_disabled_highlighted");
 
-                    Button tagGroupButton = new ReliableSpriteIconButton(12,
+                    ReliableSpriteIconButton tagGroupButton = new ReliableSpriteIconButton(12,
                             Component.empty(),
                             12,
                             base,
@@ -371,7 +371,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
                     tagGroupButton.setTooltip(Tooltip.create(Component.translatable(exists ? "rrv.tag_recipe.stack_group.enabled" : "rrv.tag_recipe.stack_group.disabled").withStyle(ChatFormatting.GOLD)));
 
                     tagGroupButton.active = true;
-                    tagGroupButton.visible = true;
+                    tagGroupButton.setVisible(true);
 
                     this.addRenderableWidget(tagGroupButton);
                     GuiWidgetAccess.widgets.add(tagGroupButton);

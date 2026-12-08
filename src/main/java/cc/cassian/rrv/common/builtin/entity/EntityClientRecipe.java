@@ -98,11 +98,11 @@ public class EntityClientRecipe implements ReliableClientRecipe {
 
         this.prevPageButton = new ReliableSpriteIconButton(12, Component.translatable("rrv.previous_page"), 8, LEFT_ARROW, LEFT_ARROW, LEFT_ARROW_DISABLED, _ -> onPageChangeButtonPressed(-1));
         this.prevPageButton.active = false;
-        this.prevPageButton.visible = dropsPages > 1;
+        this.prevPageButton.setVisible(dropsPages > 1);
 
         this.nextPageButton = new ReliableSpriteIconButton(12, Component.translatable("rrv.next_page"), 8, RIGHT_ARROW, RIGHT_ARROW, RIGHT_ARROW_DISABLED, _ -> onPageChangeButtonPressed(1));
         this.nextPageButton.active = true;
-        this.nextPageButton.visible = dropsPages > 1;
+        this.nextPageButton.setVisible(dropsPages > 1);
 
         this.fieldGuideSprite = entityId.withPath("textures/fieldguide/entries/%s.png"::formatted);
         this.hasFieldGuideSprite = Minecraft.getInstance().getResourceManager().getResource(fieldGuideSprite).isPresent();

@@ -1,5 +1,6 @@
 package cc.cassian.rrv.common.overlay.itemlist.view;
 
+import cc.cassian.rrv.client.util.ReliableWidget;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;import net.minecraft.resources.Identifier;
@@ -8,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Supplier;
 
 //~ if >26.3 ' SpriteIconButton.CenteredIcon'->' SpriteIconButton'
-public class ReliableSpriteIconButton extends SpriteIconButton.CenteredIcon {
+public class ReliableSpriteIconButton extends SpriteIconButton.CenteredIcon implements ReliableWidget {
 
 	//? if <26.2 {
 	public ReliableSpriteIconButton(int size, Component message, int spriteSize, Identifier sprite, OnPress onPress) {
@@ -56,4 +57,11 @@ public class ReliableSpriteIconButton extends SpriteIconButton.CenteredIcon {
 		this.setFocused(false);
 		return super.mouseReleased(event);
 	}
+
+	//? if <26.4 {
+	@Override
+	public void setVisible(boolean visible) {
+		this.visible = visible;
+	}
+	//?}
 }

@@ -1,7 +1,5 @@
-### Changed
-- Widened access on client recipe type instances.
+### Added
+- NeoForge 26.4 support.
 
-### Fixed
-- Issues with side panel modifying immutable list.
-- Worked around issue with generated identifiers causing network error.
-- Re-added Polymer compat on 26.4.
+### Changed
+- Minor internal refactors to prep for 26.4.

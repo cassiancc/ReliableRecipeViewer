@@ -169,7 +169,7 @@ public class RrvCommand {
     //?} else {
     /*private static ArgumentBuilder<CommandSourceStack, ?> syncRecipeType() {
         return Commands.literal("sync_recipe_type").then(argument("type", IdentifierArgument.id())
-                .suggests(new RecipeTypeSuggestionProvider())
+                .suggests(RECIPE_TYPES)
                 .executes(context -> {
                     final Identifier enabled = IdentifierArgument.getId(context, "type");
 
@@ -185,6 +185,15 @@ public class RrvCommand {
                 }));
     }
 
+    //? if >=26.4 {
+    /^public static final SuggestionProvider<CommandSourceStack> RECIPE_TYPES = SuggestionProviders.serverOnly(
+            (server, ctx, builder) -> SuggestionContext.suggest(
+                    BuiltInRegistries.RECIPE_TYPE.keySet().stream().map(Identifier::toString), builder
+            )
+    );
+    ^///?} else {
+    public static final SuggestionProvider<CommandSourceStack> RECIPE_TYPES = new RecipeTypeSuggestionProvider();
+
     public static class RecipeTypeSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
         @Override
         public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
@@ -199,6 +208,8 @@ public class RrvCommand {
             return builder.buildFuture();
         }
     }
+    //?}
+
 
     *///?}
 

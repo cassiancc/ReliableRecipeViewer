@@ -101,7 +101,7 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
         super.setEnabled(enabled);
 
         if (prev != enabled) {
-            this.searchbar.visible = enabled;
+            this.searchbar.setVisible(enabled);
         }
         updateButtons();
     }
@@ -139,7 +139,7 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
         }
 
         settingsButton.setPosition(position, info.screenHeight() - buttonSize);
-        settingsButton.visible = Configs.CLIENT_SETTINGS.isClientSettingsButtonEnabled();
+        settingsButton.setVisible(Configs.CLIENT_SETTINGS.isClientSettingsButtonEnabled());
 
         if (Configs.CLIENT_SETTINGS.isJeiPanel()) {
             JeiCompatibilityUtil.placeSettingsButton(settingsButton);
@@ -499,7 +499,7 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
 
     private void updateSearchBarVisibility(SearchBar newSearchbar) {
         if (newSearchbar == null) return;
-        newSearchbar.visible = !Configs.CLIENT_SETTINGS.isShowItemView().equals(OverlayDisplay.DISABLED) && !Configs.CLIENT_SETTINGS.isJeiPanel();
+        newSearchbar.setVisible(!Configs.CLIENT_SETTINGS.isShowItemView().equals(OverlayDisplay.DISABLED) && !Configs.CLIENT_SETTINGS.isJeiPanel());
     }
 
     public void updateSearchBarVisibility() {
@@ -620,9 +620,9 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
     }
 
     public void setButtonVisibility(boolean b) {
-        searchbar.visible = b;
-        next.visible = b;
-        back.visible = b;
+        searchbar.setVisible(b);
+        next.setVisible(b);
+        back.setVisible(b);
     }
 
     ///  Set the status of whether the user was shown a warning that they're connected to an incompatible/vanilla server.

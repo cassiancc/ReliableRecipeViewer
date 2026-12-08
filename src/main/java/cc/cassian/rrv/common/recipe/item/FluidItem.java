@@ -7,7 +7,11 @@ import cc.cassian.rrv.common.extra.FluidStack;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 //?} else {
-/*import net.neoforged.neoforge.event.EventHooks;
+/*import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.event.EventHooks;
 *///?}
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -22,6 +26,7 @@ import net.minecraft.world.level.material.Fluids;
 
 import java.util.ArrayList;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class FluidItem extends BlockItem {
 
@@ -33,17 +38,19 @@ public class FluidItem extends BlockItem {
         this.fluid = properties.fluid;
     }
 
-
     public Fluid getFluid() {
         return this.fluid;
     }
 
     @Override
     public Component getName(ItemStack itemStack) {
-        //? fabric
+        //? if fabric {
         return FluidVariantAttributes.getName(FluidStack.fromItemStack(itemStack).toFluidVariant());
-        //? neoforge
-        //return fluid.getFluidType().getDescription(FluidStack.fromItemStack(itemStack).toLoaderFluidStack());
+        //?} else if neoforge && >=26.4 {
+        /*return fluid.getDescription(FluidStack.fromItemStack(itemStack).toLoaderFluidStack());
+        *///?} else if neoforge {
+        /*return fluid.getFluidType().getDescription(FluidStack.fromItemStack(itemStack).toLoaderFluidStack());
+        *///?}
     }
 
     @Override
@@ -82,16 +89,20 @@ public class FluidItem extends BlockItem {
         }
 
         //? if >=26.4 {
-        /*@Override
+        /*//? fabric {
         public FluidItemProperties modelId(Identifier modelId) {
             super.modelId(modelId);
             return this;
         }
-        *///?}
-
+        //?}
+        public static Identifier effectiveModel() {
+            return Identifier.fromNamespaceAndPath(ReliableRecipeViewer.MOD_ID, "fluiditem");
+        }
+        *///?} else {
         public Identifier effectiveModel() {
             return Identifier.fromNamespaceAndPath(ReliableRecipeViewer.MOD_ID, "fluiditem");
         }
+        //?}
 
     }
 }

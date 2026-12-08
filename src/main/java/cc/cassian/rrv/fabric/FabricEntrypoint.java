@@ -65,7 +65,7 @@ public class FabricEntrypoint implements ModInitializer {
                                     .fluid(fluid)
                                     .setItemId(ResourceKey.create(Registries.ITEM, itemLocation))
                                     //? if >=26.4
-                                    //.modelId(Identifier.fromNamespaceAndPath(ReliableRecipeViewer.MOD_ID, "fluiditem"))
+                                    //.modelId(FluidItem.FluidItemProperties.effectiveModel())
                     ));
 
             fluidItemMap.put(fluid, item);

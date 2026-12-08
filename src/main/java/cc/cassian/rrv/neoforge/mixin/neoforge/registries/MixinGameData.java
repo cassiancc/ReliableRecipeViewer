@@ -3,6 +3,7 @@
 
 import cc.cassian.rrv.common.recipe.ItemViewRecipes;
 import cc.cassian.rrv.common.recipe.item.FluidItem;
+import cc.cassian.rrv.neoforge.NeoForgeEntrypoint;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.event.IModBusEvent;
-import net.neoforged.neoforge.registries.GameData;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
@@ -25,9 +25,13 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.HashMap;
 
-@Mixin(GameData.class)
+//? if >=26.4
+//@Mixin(NeoForgeEntrypoint.class)
+//? if <26.4
+@Mixin(net.neoforged.neoforge.registries.GameData.class)
 public class MixinGameData {
 
+    //? if <26.4 {
 
     @Shadow @Final private static Logger LOGGER;
 
@@ -36,35 +40,10 @@ public class MixinGameData {
         original.call(e);
 
         RegisterEvent event = (RegisterEvent) e;
-        if(!event.getRegistryKey().identifier().equals(Registries.ITEM.identifier()))
-            return;
-
-        HashMap<Fluid, Item> fluidItemMap = new HashMap<>();
-
-        BuiltInRegistries.FLUID.forEach(fluid -> {
-
-            if (fluid == Fluids.EMPTY || !fluid.isSource(fluid.defaultFluidState()))
-                return;
-
-            Identifier fluidLocation = BuiltInRegistries.FLUID.getKey(fluid);
-
-            if(event.getRegistry().containsKey(fluidLocation)){
-                fluidItemMap.put(fluid, (Item) event.getRegistry().getValue(fluidLocation));
-                return;
-            }
-
-            event.register(Registries.ITEM, itemRegisterHelper -> {
-                itemRegisterHelper.register(fluidLocation, new FluidItem(fluid.defaultFluidState().createLegacyBlock().getBlock(),
-                        new FluidItem.FluidItemProperties()
-                                .fluid(fluid)
-                                .setItemId(ResourceKey.create(Registries.ITEM, fluidLocation))
-                ));
-            });
-        });
-
-        ItemViewRecipes.INSTANCE.setFluidItemMap(fluidItemMap);
+        NeoForgeEntrypoint.registerFluids(event);
 
     }
+    //?}
 
 }
 *///?}

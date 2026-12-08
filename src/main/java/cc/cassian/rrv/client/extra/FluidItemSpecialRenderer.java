@@ -140,9 +140,7 @@ public class FluidItemSpecialRenderer implements SpecialModelRenderer<ItemStack>
     }
 
 
-    public record Unbaked() implements SpecialModelRenderer.Unbaked
-            //? if >26
-            <ItemStack>
+    public record Unbaked() implements SpecialModelRenderer.Unbaked<ItemStack>
     {
 
         public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(Unbaked::new);

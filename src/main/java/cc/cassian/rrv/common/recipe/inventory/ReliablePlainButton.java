@@ -1,12 +1,13 @@
 package cc.cassian.rrv.common.recipe.inventory;
 
+import cc.cassian.rrv.client.util.ReliableWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.MutableComponent;
 
 import java.util.function.Supplier;
 
-public class ReliablePlainButton extends Button.Plain {
+public class ReliablePlainButton extends Button.Plain implements ReliableWidget {
 	public ReliablePlainButton(MutableComponent literal, OnPress o, int width, int height) {
 		this(literal, o, 0, 0, width, height);
 	}
@@ -20,4 +21,11 @@ public class ReliablePlainButton extends Button.Plain {
 		this.setFocused(false);
 		return super.mouseReleased(event);
 	}
+
+	//? if <26.4 {
+	@Override
+	public void setVisible(boolean visible) {
+		this.visible = visible;
+	}
+	//?}
 }

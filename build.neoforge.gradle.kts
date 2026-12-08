@@ -101,6 +101,14 @@ repositories {
             includeGroup("net.mezzdev.config")
         }
     }
+    maven {
+        name = "NeoForge 26.4" // https://github.com/neoforged/NeoForge/pull/3748
+        url = uri("https://prmaven.neoforged.net/NeoForge/pr3748")
+        content {
+            includeModule("net.neoforged", "neoforge")
+            includeModule("net.neoforged", "testframework")
+        }
+    }
     mavenCentral()
 }
 
