@@ -3,3 +3,6 @@
 
 ### Changed
 - Minor internal refactors to prep for 26.4.
+
+### Fixed
+- Startup crash on Fabric 26.4.
