@@ -514,7 +514,7 @@ public class ItemView {
 
     public static boolean isExcludedItem(Item item) {
         return EXCLUDED_ITEMS.stream().anyMatch(c-> {
-            if (item.getDefaultInstance().isEmpty()) return true;
+            if (item == Items.AIR || item == null) return true;
             return c.test(new ItemStackTemplate(item));
         });
     }
