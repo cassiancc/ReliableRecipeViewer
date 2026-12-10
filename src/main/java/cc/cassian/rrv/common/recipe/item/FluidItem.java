@@ -64,9 +64,9 @@ public class FluidItem extends Item {
          *///?}
         tooltip.forEach(consumer);
         if (Configs.CLIENT_SETTINGS.isFluidUnitDroplets())
-            consumer.accept(Component.translatable("rrv.fluid_droplets.unit", String.format("%,d", fluidStack.amount()*81)).withStyle(ChatFormatting.GRAY));
+            consumer.accept(Component.translatable("rrv.fluid_droplets.unit", String.format("%,.0f", fluidStack.amount()*81)).withStyle(ChatFormatting.GRAY));
         else
-            consumer.accept(Component.translatable("rrv.fluid.unit", String.format("%,d", fluidStack.amount())).withStyle(ChatFormatting.GRAY));
+            consumer.accept(Component.translatable("rrv.fluid.unit", String.format("%,.0f", fluidStack.amount())).withStyle(ChatFormatting.GRAY));
     }
 
 

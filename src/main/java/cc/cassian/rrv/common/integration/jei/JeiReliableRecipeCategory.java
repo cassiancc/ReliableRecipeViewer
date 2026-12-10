@@ -280,10 +280,10 @@ final class JeiReliableRecipeCategory implements IRecipeCategory<ReliableClientR
 		for (ItemStack validContent : slotContent.getValidContents()) {
 			if (validContent.getItem() instanceof FluidItem) {
 				FluidStack fluidStack = FluidStack.fromItemStack(validContent);
-				int amount = fluidStack.amount();
+				float amount = fluidStack.amount();
 				//? fabric
 				amount = amount * 81;
-				slot.add(fluidStack.fluid(), amount, fluidStack.patch());
+				slot.add(fluidStack.fluid(), (long) amount, fluidStack.patch());
 			} else {
 				slot.add(validContent);
 			}

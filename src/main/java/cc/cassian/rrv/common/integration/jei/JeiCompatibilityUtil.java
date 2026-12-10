@@ -69,7 +69,7 @@ public class JeiCompatibilityUtil {
 		if (stack.getItem() instanceof FluidItem) {
 			FluidStack fluidStack = FluidStack.fromItemStack(stack);
 			//? fabric {
-			return focusFactory.createFocus(role, FabricTypes.FLUID_STACK, new JeiFluidIngredient(fluidStack.toFluidVariant(), fluidStack.amount()* 81L));
+			return focusFactory.createFocus(role, FabricTypes.FLUID_STACK, new JeiFluidIngredient(fluidStack.toFluidVariant(), (long) (fluidStack.amount()* 81L)));
 			//?} else {
 			/*return focusFactory.createFocus(role, NeoForgeTypes.FLUID_STACK, fluidStack.toLoaderFluidStack());
 			*///?}

@@ -16,7 +16,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 /// A representation of a [FluidItem] including its fluid type, data components, and stored fluid amount in millibuckets
-public record FluidStack(Fluid fluid, int amount, DataComponentPatch patch) {
+public record FluidStack(Fluid fluid, float amount, DataComponentPatch patch) {
 
     /// One bucket's worth of fluid.
     public static final int AMOUNT_FULL = 1000;
@@ -38,7 +38,7 @@ public record FluidStack(Fluid fluid, int amount, DataComponentPatch patch) {
 
     /// @return The amount of fluid this stack holds in millibuckets
     @Override
-    public int amount() {
+    public float amount() {
         return this.amount;
     }
 
@@ -55,9 +55,9 @@ public record FluidStack(Fluid fluid, int amount, DataComponentPatch patch) {
             return FluidStack.EMPTY;
 
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        int amount = FluidStack.AMOUNT_FULL;
+        float amount = FluidStack.AMOUNT_FULL;
         if (tag.contains("fluidAmount"))
-            amount = tag.getInt("fluidAmount").orElseGet(() -> FluidStack.AMOUNT_FULL);
+            amount = tag.getFloatOr("fluidAmount", FluidStack.AMOUNT_FULL);
 
         return new FluidStack(fluidItem.getFluid(), amount, stack.getComponentsPatch());
     }
@@ -83,7 +83,7 @@ public record FluidStack(Fluid fluid, int amount, DataComponentPatch patch) {
     /// Creates a NeoForge FluidStack from an RRV FluidStack
     /// @return A NeoForge Fluid Stack
     public net.neoforged.neoforge.fluids.FluidStack toLoaderFluidStack() {
-        return new net.neoforged.neoforge.fluids.FluidStack(this.fluid, this.amount, this.patch);
+        return new net.neoforged.neoforge.fluids.FluidStack(this.fluid, (int) this.amount, this.patch);
     }
 
     /// Creates a NeoForge FluidStack from an RRV FluidStack
@@ -121,7 +121,7 @@ public record FluidStack(Fluid fluid, int amount, DataComponentPatch patch) {
 
         ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.wrapAsHolder(item), 1, patch);
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        tag.putInt("fluidAmount", this.amount);
+        tag.putFloat("fluidAmount", this.amount);
         CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
         return stack;
     }
