@@ -104,7 +104,7 @@ public class NeoForgeEntrypoint {
             }
 
             event.register(Registries.ITEM, itemRegisterHelper -> {
-                itemRegisterHelper.register(fluidLocation, new FluidItem(fluid.defaultFluidState().createLegacyBlock().getBlock(),
+                itemRegisterHelper.register(fluidLocation, new FluidItem(
                         new FluidItem.FluidItemProperties()
                                 .fluid(fluid)
                                 .setItemId(ResourceKey.create(Registries.ITEM, fluidLocation))

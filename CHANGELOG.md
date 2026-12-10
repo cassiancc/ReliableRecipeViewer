@@ -1,3 +1,11 @@
+## [9.0.2]
+
+### Added
+- NeoForge 26.4 support.
+
+### Changed
+- Minor internal refactors to prep for 26.4.
+
 ## [9.0.1]
 
 ### Changed

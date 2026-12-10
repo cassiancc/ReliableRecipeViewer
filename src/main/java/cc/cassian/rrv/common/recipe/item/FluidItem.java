@@ -19,21 +19,19 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 
 import java.util.ArrayList;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
-public class FluidItem extends BlockItem {
+public class FluidItem extends Item {
 
     private final Fluid fluid;
 
-    public FluidItem(Block block, FluidItemProperties properties) {
-        super(block, properties);
+    public FluidItem(FluidItemProperties properties) {
+        super(properties);
 
         this.fluid = properties.fluid;
     }

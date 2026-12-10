@@ -1,5 +1,2 @@
-### Added
-- NeoForge 26.4 support.
-
-### Changed
-- Minor internal refactors to prep for 26.4.
+### Fixed
+- 26.4 crash on startup when Fabric mods add their own fluids.

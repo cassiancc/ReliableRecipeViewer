@@ -53,7 +53,7 @@ Developers wishing to integrate their mods with Reliable Recipe Viewer or config
 - Where can I ask questions about RRV?
   - I am happy to answer RRV related questions in my [Discord](https://discord.cassian.cc/).
 - What versions receive support?
-  - RRV is currently actively maintained for 26.1.2, 26.2, and the latest snapshot of 26.3. Latest snapshot support is a priority, and older versions will be maintained for as long as they remain in use. Older versions of Minecraft may have outdated feature sets or bugs.
+  - RRV is currently actively maintained for 26.1.2, 26.2, 26.3, and 26.4. Latest snapshot support is a priority, and older versions will be maintained for as long as they remain in use. Older versions of Minecraft may have outdated feature sets or bugs.
 
 ## License
 [![Code license (MIT)](https://img.shields.io/badge/code%20license-MIT-green.svg?style=flat-square)](https://github.com/cassiancc/reliablerecipeviewer)
