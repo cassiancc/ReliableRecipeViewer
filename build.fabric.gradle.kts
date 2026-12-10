@@ -211,7 +211,7 @@ val additionalVersions: List<String> = additionalVersionsStr
 
 publishMods {
     file = loomx.modJar.map { it.archiveFile.get() }
-    type = if (stonecutter.eval(stonecutter.current.version, ">=26.4")) {
+    type = if (stonecutter.eval(stonecutter.current.version, ">=27")) {
         BETA
     } else {
         STABLE

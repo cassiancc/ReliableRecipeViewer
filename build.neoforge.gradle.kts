@@ -220,7 +220,7 @@ val additionalVersions: List<String> = additionalVersionsStr
 publishMods {
     file = tasks.jar.map { it.archiveFile.get() }
 
-    type = if (stonecutter.eval(stonecutter.current.version, ">=26.4")) {
+    type = if (stonecutter.eval(stonecutter.current.version, ">=27.1")) {
         BETA
     } else {
         STABLE
