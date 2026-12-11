@@ -397,7 +397,12 @@ public class StackGroupManager {
         return Collections.emptyList();
     }
 
+    static HashMap<AbstractStackGroup, List<ItemStack>> CACHED_MATCHES = new HashMap<>();
+
     public static List<ItemStack> getGroupItems(AbstractStackGroup group) {
+        if (CACHED_MATCHES.containsKey(group)) {
+            return CACHED_MATCHES.get(group);
+        }
         List<ItemStack> items = new ArrayList<>();
         if (ItemFilters.needsCache()) return List.of();
         ItemFilters.fullStackList().forEach(stack -> {
@@ -407,6 +412,7 @@ public class StackGroupManager {
         });
 
         sortByGroupOrder(items, group.getId());
+        CACHED_MATCHES.put(group, items);
         return items;
     }
 
@@ -440,4 +446,8 @@ public class StackGroupManager {
         }
         return extendedResults;
     }
+
+	public static void clearCaches() {
+		CACHED_MATCHES.clear();
+	}
 }

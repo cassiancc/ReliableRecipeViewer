@@ -14,6 +14,7 @@ import cc.cassian.rrv.client.recipe.ClientRecipeCache;
 import cc.cassian.rrv.client.recipe.ClientRecipeManager;
 import cc.cassian.rrv.client.recipe.ResourceRecipeManager;
 import cc.cassian.rrv.common.recipe.ItemViewRecipes;
+import cc.cassian.rrv.common.recipe.stackgroup.StackGroupManager;
 import cc.cassian.rrv.common.recipe.util.RrvUtil;
 import com.google.common.collect.HashMultimap;
 import com.google.gson.*;
@@ -626,6 +627,7 @@ public class ItemFilters {
             }
         }
         Minecraft.getInstance().execute(RESET_OVERLAY);
+        StackGroupManager.clearCaches();
 	}
 
     /// Clear the cached stacks and force a rebuild.

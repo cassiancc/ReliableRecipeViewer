@@ -46,7 +46,10 @@ public class NeoforgePlatformImpl implements RRVPlatform {
     public String getModNamespaceForItem(ItemStack stack) {
         String namespace = "minecraft";
         if (Minecraft.getInstance().level != null) {
-            String creatorModId = stack.getItem().getCreatorModId(Minecraft.getInstance().level.registryAccess(), stack);
+            String creatorModId = stack.getItem().getCreatorModId(
+                    //? if <26.4
+                    Minecraft.getInstance().level.registryAccess(),
+                    stack);
             if (creatorModId != null)
                 namespace = creatorModId;
             //~ if >26 'getItemHolder'->'typeHolder'
