@@ -30,6 +30,10 @@ public record FluidStack(Fluid fluid, float amount, DataComponentPatch patch) {
         this(fluid, amount, DataComponentPatch.EMPTY);
     }
 
+    public FluidStack(final Fluid fluid, int amount, DataComponentPatch patch) {
+        this(fluid, (float) amount, patch);
+    }
+
     /// The fluid this stack holds
     @Override
     public Fluid fluid() {
