@@ -25,6 +25,7 @@ public interface RRVExtendedContainerScreen {
 
 	@Unique
 	static void updateWidgets(Screen screen) {
+		GuiEventListener previousFocus = screen.getFocused();
 		OverlayManager.INSTANCE.oldWidgets().forEach(eventListener -> {
 
 			if (eventListener.isFocused())
@@ -38,6 +39,9 @@ public interface RRVExtendedContainerScreen {
 			screenContext.renderables().forEach(eventListener -> screen.addRenderableWidget((GuiEventListener & Renderable & NarratableEntry) eventListener));
 			screenContext.nonRenderables().forEach(eventListener -> screen.addWidget((GuiEventListener & NarratableEntry) eventListener));
 		});
+
+		if (previousFocus != null && screen.children().contains(previousFocus))
+			screen.setFocused(previousFocus);
 
 		OverlayManager.INSTANCE.setQueuedWidgetUpdate(false);
 

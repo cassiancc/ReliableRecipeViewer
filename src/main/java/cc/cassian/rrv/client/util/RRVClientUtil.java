@@ -6,6 +6,7 @@ import cc.cassian.rrv.common.ReliableRecipeViewer;
 import cc.cassian.rrv.common.config.Configs;
 import cc.cassian.rrv.common.gui.VersionedScreen;
 import cc.cassian.rrv.common.integration.ModCompat;
+import cc.cassian.rrv.common.integration.controlify.ControlifyCompat;
 import cc.cassian.rrv.common.integration.jei.JeiCompatibilityUtil;
 import cc.cassian.rrv.common.integration.polymer.client.ClientPolymerItemUtils;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -64,6 +65,21 @@ public class RRVClientUtil {
          *///?} else {
         return Minecraft.getInstance().screen;
         //?}
+    }
+
+    /// Returns Controlify's background screen while its on-screen keyboard is open, otherwise the current screen.
+    public static Screen activeOverlayScreen() {
+        Screen screen = currentScreen();
+        if (screen != null && ModCompat.CONTROLIFY) {
+            Screen background = ControlifyCompat.getKeyboardBackgroundScreen(screen);
+            if (background != null)
+                return background;
+        }
+        return screen;
+    }
+
+    public static boolean isScreenActive(Screen screen) {
+        return screen != null && screen == activeOverlayScreen();
     }
 
     public static boolean isKeyDown(KeyMapping key) {

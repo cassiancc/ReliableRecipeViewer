@@ -3,6 +3,7 @@ package cc.cassian.rrv.common.integration;
 import cc.cassian.rrv.common.RRVPlatform;
 
 public class ModCompat {
+	public static final boolean CONTROLIFY = RRVPlatform.INSTANCE.isModLoaded("controlify");
 	public static final boolean FABRIC_RECIPE_API = RRVPlatform.INSTANCE.isModLoaded("fabric-recipe-api-v1") || RRVPlatform.INSTANCE.isModLoaded("fabric_recipe_api_v1");
 	public static final boolean ITEM_DESCRIPTIONS = RRVPlatform.INSTANCE.isModLoaded("item_descriptions");
 	public static final boolean JADE = RRVPlatform.INSTANCE.isModLoaded("jade");
