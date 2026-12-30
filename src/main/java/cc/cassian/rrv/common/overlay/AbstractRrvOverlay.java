@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -176,6 +177,34 @@ public abstract class AbstractRrvOverlay {
      */
     public boolean currentlyIndexing() {
         return ItemFilters.needsCache() && this.itemSlots().isEmpty() && this.lastItemSlots.isEmpty();
+    }
+
+    public boolean isSlotVisible(ItemSlot slot) {
+        if (slot == null || !this.isEnabled() || !this.isEnoughSpaceToRender() || this.currentlyIndexing())
+            return false;
+
+        ItemStack stack = slot.getStack();
+        if (stack == null || stack.isEmpty())
+            return false;
+
+        InventoryPositionInfo info = OverlayManager.INSTANCE.currentInfo();
+        if (info == null)
+            return false;
+
+        int slotX = slot.getX();
+        int slotY = slot.getY();
+        int size = ItemSlot.ITEM_ENTRY_SIZE;
+        if (slotX < 0 || slotY < 0 || slotX + size > info.screenWidth() || slotY + size > info.screenHeight())
+            return false;
+
+        if (!Configs.CLIENT_SETTINGS.isItemWrapMode()) {
+            int maxX = this.effectiveX + this.effectiveWidth;
+            int maxY = this.effectiveY + this.effectiveHeight;
+            if (slotX < this.effectiveX || slotY < this.effectiveY || slotX + size > maxX || slotY + size > maxY)
+                return false;
+        }
+
+        return !this.isPositionBlocked(slotX, slotY, size, size);
     }
 
     public void onScreenChanged(InventoryPositionInfo info) {

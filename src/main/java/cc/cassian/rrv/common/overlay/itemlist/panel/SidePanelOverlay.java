@@ -57,6 +57,7 @@ public class SidePanelOverlay extends AbstractRrvItemListOverlay {
     public boolean isEnabled() {
         return
                 super.isEnabled() &&
+                !Configs.CLIENT_SETTINGS.getSidePanel().equals(SidePanel.DISABLED) &&
                 (
                     Configs.CLIENT_SETTINGS.isShowSidePanel().equals(OverlayDisplay.ENABLED) ||
                     (Configs.CLIENT_SETTINGS.isShowSidePanel().equals(OverlayDisplay.WHEN_SEARCHING) && ItemViewOverlay.INSTANCE.isSearching()) ||
