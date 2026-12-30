@@ -125,7 +125,7 @@ public class SidePanelOverlay extends AbstractRrvItemListOverlay {
     }
 
     public void updateDisplayedItems(Reason reason) {
-        var screen = RRVClientUtil.currentScreen();
+        var screen = RRVClientUtil.activeOverlayScreen();
         if (isRecipeViewScreen(screen) && reason.equals(Reason.SCREEN_CHANGE)) return;
         if (RRVPlatform.INSTANCE.isDevelopment()) ReliableRecipeViewer.LOGGER.debug("Updating side panel index due to {}", reason);
         RrvUtil.execute(()->{

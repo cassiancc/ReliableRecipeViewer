@@ -211,7 +211,7 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
     public void refreshInvalidatedIndex() {
         var client = Minecraft.getInstance();
         var info = OverlayManager.INSTANCE.currentInfo();
-        if (this.indexRefreshPending && client.level != null && info != null && info.screen() == RRVClientUtil.currentScreen()) {
+        if (this.indexRefreshPending && client.level != null && info != null && RRVClientUtil.isScreenActive(info.screen())) {
             this.updateQuery(this.currentQuery);
         }
     }
@@ -226,7 +226,7 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
                 if (error != null)
                     ReliableRecipeViewer.LOGGER.error("Failed to build the item index", error);
                 var info = OverlayManager.INSTANCE.currentInfo();
-                if (Minecraft.getInstance().level != null && info != null && info.screen() == RRVClientUtil.currentScreen()
+                if (Minecraft.getInstance().level != null && info != null && RRVClientUtil.isScreenActive(info.screen())
                         && (error == null || generation != this.searchGeneration || level != Minecraft.getInstance().level)) {
                     this.updateQuery(this.currentQuery);
                 }
@@ -263,7 +263,7 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
             return;
         boolean searchTooltips = Configs.CLIENT_SETTINGS.isSearchTooltips();
         var level = Minecraft.getInstance().level;
-        var screen = RRVClientUtil.currentScreen();
+        var screen = RRVClientUtil.activeOverlayScreen();
         List<DefaultSearch.Entry> snapshot = List.copyOf(entries);
         this.currentlySearching = true;
         CompletableFuture.supplyAsync(() -> DefaultSearch.match(snapshot, defaultQuery, searchTooltips), Util.backgroundExecutor())
@@ -272,7 +272,7 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
                     if (error != null) {
                         ReliableRecipeViewer.LOGGER.error("Failed to filter the item index", error);
                     }
-                    if (level != Minecraft.getInstance().level || screen != RRVClientUtil.currentScreen()) {
+                    if (level != Minecraft.getInstance().level || screen != RRVClientUtil.activeOverlayScreen()) {
                         if (generation != this.searchGeneration && Minecraft.getInstance().level != null)
                             this.startSearch();
                         return;
@@ -477,24 +477,24 @@ public class ItemViewOverlay extends AbstractRrvItemListOverlay {
         int y = info.screenHeight() - 22;
 
 
-        if(this.searchbar != null && info.screen().getFocused() instanceof SearchBar) {
-			this.searchbar.setFocused(false);
-            this.searchbar.setSuggestion(null);
-		}
+        if (this.searchbar == null) {
+            SearchBar newSearchbar = new SearchBar(Minecraft.getInstance().font, x, y, boxWidth, 20, Component.literal("rrv:searchbar"), this);
+            newSearchbar.setMaxLength(32);
+            newSearchbar.setValue(this.getCurrentQuery());
+            newSearchbar.setResponder(this::updateQuery);
+            newSearchbar.setHint(Component.translatable("rrv.search_hint"));
 
-        if (this.searchbar != null && boxWidth == this.searchbar.getWidth() && x == this.searchbar.getX() && y == this.searchbar.getY())
-            return;
+            this.searchbar = newSearchbar;
+        } else {
+            if (this.searchbar.getX() != x)
+                this.searchbar.setX(x);
+            if (this.searchbar.getY() != y)
+                this.searchbar.setY(y);
+            if (this.searchbar.getWidth() != boxWidth)
+                this.searchbar.setWidth(boxWidth);
+        }
 
-
-        SearchBar newSearchbar = new SearchBar(Minecraft.getInstance().font, x, y, boxWidth, 20, Component.literal("rrv:searchbar"), this);
-        newSearchbar.setMaxLength(32);
-        newSearchbar.setValue(this.getCurrentQuery());
-        newSearchbar.setResponder(this::updateQuery);
-        newSearchbar.setHint(Component.translatable("rrv.search_hint"));
-
-        updateSearchBarVisibility(newSearchbar);
-
-        this.searchbar = newSearchbar;
+        updateSearchBarVisibility(this.searchbar);
     }
 
     private void updateSearchBarVisibility(SearchBar newSearchbar) {
