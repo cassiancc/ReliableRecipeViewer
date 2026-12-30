@@ -341,5 +341,9 @@ public class OverlayManager implements ExclusionAreaManager {
         PRESENT_OVERLAYS.add(overlay);
     }
 
+    public static List<AbstractRrvOverlay> presentOverlays() {
+        return List.copyOf(PRESENT_OVERLAYS);
+    }
+
 
 }

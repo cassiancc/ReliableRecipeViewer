@@ -263,6 +263,7 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
 
     protected void checkGui() {
         this.clearRecipeWidgets();
+        this.workstationSlots.clear();
 
         RecipeViewMenu menu = this.getMenu();
         boolean wrapScrolling = (Configs.CLIENT_SETTINGS.isWrapScrolling().equals(WrapScrolling.ON_BUTTONS) || Configs.CLIENT_SETTINGS.isWrapScrolling().equals(WrapScrolling.ENABLED)) && menu.getMaxPageIndex()>1;
@@ -455,44 +456,53 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
 
     private void extractWorkstations(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         List<ItemStack> craftReferences = getMenu().getCraftReferences();
-        if (!craftReferences.isEmpty()) {
-            this.workstationSlots.clear();
-            WorkstationDisplay workstationDisplay = Configs.CLIENT_SETTINGS.getWorkstationDisplay();
-            if (workstationDisplay.equals(WorkstationDisplay.IN_FOOTER)) {
-                int x = this.leftPos + 4;
-                int y = this.topPos + this.imageHeight - 24;
-                this.workstationSlots.add(new ItemSlot(craftReferences.get(menu.getCurrentCraftReference()), x, y, false));
-            }
-            else if (workstationDisplay.equals(WorkstationDisplay.IN_SIDEBAR)) {
-                for (int i = 0; i < Math.min(craftReferences.size(), getMenu().getDisplayableCraftReferences()); i++) {
-                    int x = this.leftPos - 23;
-                    int y = this.getTopPos() + 6 + i * 24 + i;
-                    this.workstationSlots.add(new ItemSlot(craftReferences.get(menu.getCurrentCraftReference()+ i), x, y, false));
-                }
-            }
+        this.updateWorkstationSlots(craftReferences);
+        if (this.workstationSlots.isEmpty())
+            return;
 
-            for (ItemSlot slot : this.workstationSlots) {
-                //Render workstation background
-                if (workstationDisplay.equals(WorkstationDisplay.IN_SIDEBAR)) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, slot.getX() - 2, slot.getY()-2, 231, 48, 25, 24, 256, 256);
-                } else if (workstationDisplay.equals(WorkstationDisplay.IN_FOOTER)) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ReliableRecipeViewer.of("workstation_slot"),  slot.getX()-1, slot.getY()-1, 22, 22);
-                }
-                slot.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-            }
-
-            // render scrolling hints
+        WorkstationDisplay workstationDisplay = Configs.CLIENT_SETTINGS.getWorkstationDisplay();
+        for (ItemSlot slot : this.workstationSlots) {
+            //Render workstation background
             if (workstationDisplay.equals(WorkstationDisplay.IN_SIDEBAR)) {
-                int x = this.leftPos - 4 - 5 - 8;
-                int y = this.getTopPos() + 4;
-                if (this.getMenu().getCurrentCraftReference() > 0) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, x, y - 1 - 4, 248, 72, 8, 4, 256, 256);
-                }
+                graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, slot.getX() - 2, slot.getY()-2, 231, 48, 25, 24, 256, 256);
+            } else if (workstationDisplay.equals(WorkstationDisplay.IN_FOOTER)) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ReliableRecipeViewer.of("workstation_slot"),  slot.getX()-1, slot.getY()-1, 22, 22);
+            }
+            slot.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        }
 
-                if (this.getMenu().getCurrentCraftReference() < craftReferences.size() - this.getMenu().getDisplayableCraftReferences())
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, x, y + (this.getMenu().getDisplayableCraftReferences()) * 25, 248, 76, 8, 4, 256, 256);
+        // render scrolling hints
+        if (workstationDisplay.equals(WorkstationDisplay.IN_SIDEBAR)) {
+            int x = this.leftPos - 4 - 5 - 8;
+            int y = this.getTopPos() + 4;
+            if (this.getMenu().getCurrentCraftReference() > 0) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, x, y - 1 - 4, 248, 72, 8, 4, 256, 256);
             }
 
+            if (this.getMenu().getCurrentCraftReference() < craftReferences.size() - this.getMenu().getDisplayableCraftReferences())
+                graphics.blit(RenderPipelines.GUI_TEXTURED, VIEW_LOCATION, x, y + (this.getMenu().getDisplayableCraftReferences()) * 25, 248, 76, 8, 4, 256, 256);
+        }
+    }
+
+    private void updateWorkstationSlots(List<ItemStack> craftReferences) {
+        this.workstationSlots.clear();
+        if (craftReferences.isEmpty())
+            return;
+
+        WorkstationDisplay workstationDisplay = Configs.CLIENT_SETTINGS.getWorkstationDisplay();
+        if (workstationDisplay.equals(WorkstationDisplay.IN_FOOTER)) {
+            int craftReference = Math.clamp(menu.getCurrentCraftReference(), 0, craftReferences.size() - 1);
+            int x = this.leftPos + 4;
+            int y = this.topPos + this.imageHeight - 24;
+            this.workstationSlots.add(new ItemSlot(craftReferences.get(craftReference), x, y, false));
+        } else if (workstationDisplay.equals(WorkstationDisplay.IN_SIDEBAR)) {
+            int start = Math.clamp(menu.getCurrentCraftReference(), 0, craftReferences.size() - 1);
+            int displayable = Math.min(craftReferences.size() - start, getMenu().getDisplayableCraftReferences());
+            for (int i = 0; i < displayable; i++) {
+                int x = this.leftPos - 23;
+                int y = this.getTopPos() + 6 + i * 24 + i;
+                this.workstationSlots.add(new ItemSlot(craftReferences.get(start + i), x, y, false));
+            }
         }
     }
 
@@ -708,6 +718,10 @@ public class RecipeViewScreen extends VersionedScreen implements GuiWidgetAccess
 
     public int getTopPos() {
         return this.topPos;
+    }
+
+    public List<ItemSlot> getWorkstationSlots() {
+        return List.copyOf(this.workstationSlots);
     }
 
     public int getGuiWidth() {
